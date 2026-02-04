@@ -1,0 +1,60 @@
+# HarmonyOS
+.hvigor/
+node_modules/
+oh_modules/
+.idea/
+.DS_Store
+*.local
+
+# Build outputs
+build/
+dist/
+*.hap
+*.app
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Signing files (contains sensitive information)
+*.p12
+*.cer
+*.p7b
+*.jks
+*.keystore
+
+# API keys and secrets
+api-keys.json
+secrets.json
+credentials.json
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Misc
+*.pid
+*.seed
+*.pid.lock

@@ -1,0 +1,16 @@
+{
+  "name": "math_practice_app",
+  "version": "1.0.0",
+  "description": "中小学生奥数练习应用",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "@ohos/hypium": "1.0.18"
+  },
+  "devDependencies": {
+    "@ohos/hvigor-ohos-plugin": "5.0.6",
+    "@ohos/hvigor": "5.0.6",
+    "@ohos/hvigor-ohos-uni-plugin": "5.0.6"
+  }
+}

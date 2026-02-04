@@ -1,0 +1,82 @@
+{
+  "title": "奥数练习应用 - AI配置示例",
+  "description": "此文件展示如何配置AI服务，请将配置信息复制到 AIConfig.ets 文件中",
+
+  "ai_providers": {
+    "huawei": {
+      "name": "华为云盘古",
+      "apiUrl": "https://api.pangu.huawei.com/v1/chat/completions",
+      "apiKey": "请在此处填入您的华为云API密钥",
+      "modelName": "pangu-chat",
+      "instructions": "获取API密钥：访问 https://console.huaweicloud.com/ 开通盘古大模型服务"
+    },
+    "baidu": {
+      "name": "百度文心",
+      "apiUrl": "https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/chat/completions",
+      "apiKey": "请在此处填入您的百度API密钥",
+      "modelName": "ernie-bot",
+      "instructions": "获取API密钥：访问 https://cloud.baidu.com/ 开通文心一言服务"
+    },
+    "alibaba": {
+      "name": "阿里通义千问",
+      "apiUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "apiKey": "请在此处填入您的阿里云API密钥",
+      "modelName": "qwen-plus",
+      "instructions": "获取API密钥：访问 https://dashscope.console.aliyun.com/ 开通通义千问服务"
+    },
+    "openai": {
+      "name": "OpenAI",
+      "apiUrl": "https://api.openai.com/v1/chat/completions",
+      "apiKey": "请在此处填入您的OpenAI API密钥",
+      "modelName": "gpt-4",
+      "instructions": "获取API密钥：访问 https://platform.openai.com/ 注册并获取API密钥"
+    }
+  },
+
+  "question_config": {
+    "difficulties": ["easy", "medium", "hard"],
+    "types": ["choice", "judgment"],
+    "temperature": 0.7,
+    "maxTokens": 2000,
+    "timeout": 60000
+  },
+
+  "graph_config": {
+    "canvasWidth": 300,
+    "canvasHeight": 300,
+    "lineWidth": 2,
+    "lineColor": "#2196F3",
+    "pointRadius": 4,
+    "pointColor": "#F44336",
+    "fontSize": 16,
+    "fontColor": "#333",
+    "backgroundColor": "#f5f5f5"
+  },
+
+  "usage_notes": [
+    "1. 请勿将包含真实API密钥的配置文件提交到版本控制系统",
+    "2. 建议使用环境变量或配置管理工具来管理敏感信息",
+    "3. 可以根据需要调整temperature参数来控制生成题目的随机性",
+    "4. maxTokens参数控制生成内容的最大长度",
+    "5. 不同AI服务提供商的API格式可能略有不同，请根据实际情况调整"
+  ],
+
+  "troubleshooting": {
+    "api_call_failed": [
+      "检查API密钥是否正确",
+      "检查网络连接是否正常",
+      "检查API地址是否正确",
+      "检查API服务是否正常"
+    ],
+    "question_generation_slow": [
+      "检查AI服务的响应时间",
+      "可以调整temperature和maxTokens参数",
+      "考虑使用更快的AI模型"
+    ],
+    "graph_not_displaying": [
+      "检查图形数据格式是否正确",
+      "检查Canvas组件是否正确初始化",
+      "检查图形点坐标是否在Canvas范围内"
+    ]
+  }
+}

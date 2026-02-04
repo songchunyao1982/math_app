@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "中小学生奥数练习应用"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "奥数练习主页面"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "奥数练习"
+    }
+  ]
+}
