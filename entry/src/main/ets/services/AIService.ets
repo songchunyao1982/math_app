@@ -91,42 +91,59 @@ export class AIService {
     // 实际使用时需要根据具体的AI服务提供商调整
 
     let httpRequest = http.createHttp();
+    const maxRetries = 3;
+    let lastError: Error | null = null;
 
-    try {
-      const response = await httpRequest.request(this.apiUrl, {
-        method: http.RequestMethod.POST,
-        header: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.apiKey}`
-        },
-        extraData: JSON.stringify({
-          model: "your-model-name",
-          messages: [
-            {
-              role: "user",
-              content: prompt
-            }
-          ],
-          temperature: 0.7,
-          max_tokens: 2000
-        }),
-        expectDataType: http.HttpDataType.STRING,
-        connectTimeout: 60000,
-        readTimeout: 60000
-      });
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const response = await httpRequest.request(this.apiUrl, {
+          method: http.RequestMethod.POST,
+          header: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${this.apiKey}`
+          },
+          extraData: JSON.stringify({
+            model: "your-model-name",
+            messages: [
+              {
+                role: "user",
+                content: prompt
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: 2000
+          }),
+          expectDataType: http.HttpDataType.STRING,
+          connectTimeout: 60000,
+          readTimeout: 60000
+        });
 
-      if (response.responseCode === 200) {
-        const result = JSON.parse(response.result as string);
-        return result.choices[0].message.content;
-      } else {
-        throw new Error(`AI接口返回错误: ${response.responseCode}`);
+        if (response.responseCode === 200) {
+          const result = JSON.parse(response.result as string);
+          return result.choices[0].message.content;
+        } else {
+          throw new Error(`AI接口返回错误: ${response.responseCode}`);
+        }
+      } catch (error) {
+        lastError = error as Error;
+        hilog.error(0x0000, 'AIService', '调用AI接口失败(尝试 %{public}d/%{public}d): %{public}s',
+          attempt.toString(), maxRetries.toString(), JSON.stringify(error));
+
+        // 如果是最后一次尝试，抛出错误
+        if (attempt === maxRetries) {
+          throw lastError;
+        }
+
+        // 等待一段时间后重试
+        await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+      } finally {
+        httpRequest.destroy();
+        // 每次重试都创建新的请求对象
+        httpRequest = http.createHttp();
       }
-    } catch (error) {
-      hilog.error(0x0000, 'AIService', '调用AI接口失败: %{public}s', JSON.stringify(error));
-      throw error;
-    } finally {
-      httpRequest.destroy();
     }
+
+    throw lastError || new Error("调用AI接口失败");
   }
 
   /**
@@ -253,8 +270,8 @@ export class AIService {
           ]
         },
         options: ["20°", "25°", "30°", "35°"],
-        correctAnswer: 0,
-        explanation: "解题步骤：\n1. 因为AB=AC，所以三角形ABC是等腰三角形\n2. ∠B = ∠C = (180° - ∠A) ÷ 2 = (180° - 40°) ÷ 2 = 70°\n3. BD是角平分线，所以∠ABD = ∠DBC\n4. ∠ABD + ∠DBC = ∠B = 70°\n5. 所以∠DBC = 70° ÷ 2 = 35°\n\n但是，我之前的计算有误。让我重新计算：\n\n实际上，∠DBC = ∠ABC ÷ 2 = 70° ÷ 2 = 35°\n\n答案应该是35°，对应选项D。"
+        correctAnswer: 3,
+        explanation: "解题步骤：\n1. 因为AB=AC，所以三角形ABC是等腰三角形\n2. ∠B = ∠C = (180° - ∠A) ÷ 2 = (180° - 40°) ÷ 2 = 70°\n3. BD是角平分线，所以∠ABD = ∠DBC\n4. ∠ABD + ∠DBC = ∠B = 70°\n5. 所以∠DBC = 70° ÷ 2 = 35°\n\n答案：35°，对应选项D。"
       }
     ];
 

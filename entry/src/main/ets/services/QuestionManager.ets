@@ -12,11 +12,12 @@ export class QuestionManager {
   private aiService: AIService;
   private currentQuestion: MathQuestion | null = null;
   private questionHistory: MathQuestion[] = [];
+  private answerRecords: AnswerRecord[] = [];
   private preferences: preferences.Preferences | null = null;
+  private isInitialized: boolean = false;
 
   private constructor() {
     this.aiService = AIService.getInstance();
-    this.initPreferences();
   }
 
   public static getInstance(): QuestionManager {
@@ -28,14 +29,23 @@ export class QuestionManager {
 
   /**
    * 初始化首选项存储
+   * @param context UI上下文，用于访问preferences
    */
-  private async initPreferences() {
+  public async initPreferences(context?: Context): Promise<void> {
+    if (this.isInitialized) {
+      return;
+    }
+
     try {
-      const context = getContext(this);
-      this.preferences = await preferences.getPreferences(context, 'question_preferences');
+      // 如果提供了context，使用它；否则尝试获取
+      const ctx = context || getContext(this);
+      this.preferences = await preferences.getPreferences(ctx, 'question_preferences');
       await this.loadHistory();
+      await this.loadAnswerRecords();
+      this.isInitialized = true;
     } catch (error) {
       hilog.error(0x0000, 'QuestionManager', '初始化首选项失败: %{public}s', JSON.stringify(error));
+      // 不抛出错误，允许在没有preferences的情况下继续运行
     }
   }
 
@@ -79,6 +89,16 @@ export class QuestionManager {
    */
   public async generateNewQuestion(difficulty: string = "medium", type: string = "choice"): Promise<MathQuestion> {
     try {
+      // 验证参数
+      if (!["easy", "medium", "hard"].includes(difficulty)) {
+        hilog.warn(0x0000, 'QuestionManager', '无效的难度级别: %{public}s', difficulty);
+        difficulty = "medium";
+      }
+      if (!["choice", "judgment"].includes(type)) {
+        hilog.warn(0x0000, 'QuestionManager', '无效的题目类型: %{public}s', type);
+        type = "choice";
+      }
+
       // 配置AI服务
       const apiConfig = AIConfig.getCurrentAPIConfig();
       this.aiService.configure(apiConfig.apiUrl, apiConfig.apiKey);
@@ -109,7 +129,9 @@ export class QuestionManager {
     }
 
     // 异步保存
-    this.saveHistory();
+    this.saveHistory().catch(error => {
+      hilog.error(0x0000, 'QuestionManager', '保存历史记录失败: %{public}s', JSON.stringify(error));
+    });
   }
 
   /**
@@ -145,16 +167,70 @@ export class QuestionManager {
    * 统计答对题目数
    */
   public getCorrectCount(): number {
-    // 这里需要记录用户的答题情况
-    // 可以扩展为存储答题记录
-    return 0;
+    return this.answerRecords.filter(record => record.isCorrect).length;
   }
 
   /**
    * 统计答错题目数
    */
   public getWrongCount(): number {
-    return 0;
+    return this.answerRecords.filter(record => !record.isCorrect).length;
+  }
+
+  /**
+   * 记录答题结果
+   */
+  public recordAnswer(questionId: number, userAnswer: string, isCorrect: boolean, timeSpent: number = 0): void {
+    const record: AnswerRecord = {
+      questionId,
+      userAnswer,
+      isCorrect,
+      timestamp: Date.now(),
+      timeSpent
+    };
+    this.answerRecords.push(record);
+
+    // 最多保存1000条答题记录
+    if (this.answerRecords.length > 1000) {
+      this.answerRecords = this.answerRecords.slice(-1000);
+    }
+
+    // 异步保存答题记录
+    this.saveAnswerRecords().catch(error => {
+      hilog.error(0x0000, 'QuestionManager', '保存答题记录失败: %{public}s', JSON.stringify(error));
+    });
+  }
+
+  /**
+   * 保存答题记录
+   */
+  private async saveAnswerRecords(): Promise<void> {
+    if (!this.preferences) {
+      return;
+    }
+
+    try {
+      await this.preferences.put('answer_records', JSON.stringify(this.answerRecords));
+      await this.preferences.flush();
+    } catch (error) {
+      hilog.error(0x0000, 'QuestionManager', '保存答题记录失败: %{public}s', JSON.stringify(error));
+    }
+  }
+
+  /**
+   * 加载答题记录
+   */
+  private async loadAnswerRecords(): Promise<void> {
+    if (!this.preferences) {
+      return;
+    }
+
+    try {
+      const recordsJson = await this.preferences.get('answer_records', '[]') as string;
+      this.answerRecords = JSON.parse(recordsJson);
+    } catch (error) {
+      hilog.error(0x0000, 'QuestionManager', '加载答题记录失败: %{public}s', JSON.stringify(error));
+    }
   }
 
   /**
